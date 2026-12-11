@@ -1,0 +1,29 @@
+# ===== CMake / C 构建产物 =====
+build/
+*.o
+*.obj
+
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+
+# ===== 虚拟环境（空壳，不纳入） =====
+venv/
+
+# ===== 大型可再生成测试数据 =====
+mmap_bench/bigfile_*.bin
+
+# ===== 大型运行时数据文件 =====
+# 基线数据 ber_rx_l8.dat / ber_tx_l8.dat 用 git add -f 强制纳入版本管理
+data/*.dat
+
+# ===== flowgraph 运行时落到 CWD 的临时文件（规范要求写入 data/） =====
+tx-hdr.dat
+tx-post-allocator.dat
+tx-signal.dat
+
+# ===== 编辑器 / 系统 =====
+.DS_Store
+Thumbs.db
+*.swp

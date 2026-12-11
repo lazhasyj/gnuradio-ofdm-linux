@@ -1,0 +1,42 @@
+[mqtt] connected broker.emqx.io:1883 rc=0
+[demo] 载入 15 个 BER-SNR 点 <- data/ber_vs_snr.csv
+[demo] 发布到 broker.emqx.io:1883  qos=1  间隔=0.3s
+[demo] 主题: ofdm/ber/data / ofdm/ber/status(retain) / ofdm/ber/heartbeat
+[demo] 手机端: MQTTX 新建连接 host=broker.emqx.io port=1883，订阅 ofdm/ber/#
+  [pub] cycle1 pt00 snr=   infdB BER=0.000e+00 mid=3 ts=1796527092254
+  [pub] cycle1 pt01 snr= 18.74dB BER=0.000e+00 mid=4 ts=1796527093077
+  [pub] cycle1 pt02 snr= 14.66dB BER=2.395e-05 mid=5 ts=1796527093602
+  [pub] cycle1 pt03 snr= 14.44dB BER=5.315e-05 mid=6 ts=1796527094114
+  [pub] cycle1 pt04 snr= 14.23dB BER=2.831e-05 mid=7 ts=1796527094623
+  [pub] cycle1 pt05 snr= 14.03dB BER=6.531e-05 mid=8 ts=1796527095140
+  [pub] cycle1 pt06 snr= 13.83dB BER=3.617e-05 mid=9 ts=1796527095651
+  [pub] cycle1 pt07 snr= 13.63dB BER=4.395e-05 mid=10 ts=1796527096161
+  [pub] cycle1 pt08 snr= 13.44dB BER=3.045e-04 mid=11 ts=1796527096691
+  [pub] cycle1 pt09 snr= 13.26dB BER=1.978e-04 mid=12 ts=1796527097221
+  [pub] cycle1 pt10 snr= 13.07dB BER=3.178e-04 mid=13 ts=1796527097748
+  [pub] cycle1 pt11 snr= 12.89dB BER=6.980e-04 mid=14 ts=1796527098259
+  [pub] cycle1 pt12 snr= 12.72dB BER=5.035e-04 mid=15 ts=1796527098795
+  [pub] cycle1 pt13 snr= 12.55dB BER=3.858e-04 mid=16 ts=1796527099325
+  [pub] cycle1 pt14 snr= 12.29dB BER=7.716e-04 mid=17 ts=1796527099863
+  [pub] cycle2 pt00 snr=   infdB BER=0.000e+00 mid=18 ts=1796527100401
+  [pub] cycle2 pt01 snr= 18.74dB BER=0.000e+00 mid=19 ts=1796527100945
+  [pub] cycle2 pt02 snr= 14.66dB BER=2.395e-05 mid=20 ts=1796527101475
+  [pub] cycle2 pt03 snr= 14.44dB BER=5.315e-05 mid=21 ts=1796527101995
+  [pub] cycle2 pt04 snr= 14.23dB BER=2.831e-05 mid=23 ts=1796527102572
+  [pub] cycle2 pt05 snr= 14.03dB BER=6.531e-05 mid=24 ts=1796527103365
+  [pub] cycle2 pt06 snr= 13.83dB BER=3.617e-05 mid=25 ts=1796527103880
+  [pub] cycle2 pt07 snr= 13.63dB BER=4.395e-05 mid=26 ts=1796527104418
+  [pub] cycle2 pt08 snr= 13.44dB BER=3.045e-04 mid=27 ts=1796527104926
+  [pub] cycle2 pt09 snr= 13.26dB BER=1.978e-04 mid=28 ts=1796527105451
+  [pub] cycle2 pt10 snr= 13.07dB BER=3.178e-04 mid=29 ts=1796527105958
+  [pub] cycle2 pt11 snr= 12.89dB BER=6.980e-04 mid=30 ts=1796527106519
+  [pub] cycle2 pt12 snr= 12.72dB BER=5.035e-04 mid=31 ts=1796527107029
+  [pub] cycle2 pt13 snr= 12.55dB BER=3.858e-04 mid=32 ts=1796527107544
+  [pub] cycle2 pt14 snr= 12.29dB BER=7.716e-04 mid=33 ts=1796527108071
+  [pub] cycle3 pt00 snr=   infdB BER=0.000e+00 mid=34 ts=1796527108607
+  [pub] cycle3 pt01 snr= 18.74dB BER=0.000e+00 mid=35 ts=1796527109116
+  [pub] cycle3 pt02 snr= 14.66dB BER=2.395e-05 mid=36 ts=1796527109628
+  [pub] cycle3 pt03 snr= 14.44dB BER=5.315e-05 mid=37 ts=1796527110149
+  [pub] cycle3 pt04 snr= 14.23dB BER=2.831e-05 mid=38 ts=1796527110673
+  [pub] cycle3 pt05 snr= 14.03dB BER=6.531e-05 mid=39 ts=1796527111206
+  [pub] cycle3 pt06 snr= 13.83dB BER=3.617e-05 mid=40 ts=1796527111742

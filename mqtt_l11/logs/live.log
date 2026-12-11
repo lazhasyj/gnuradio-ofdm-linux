@@ -1,0 +1,15 @@
+[mqtt] connected broker.emqx.io:1883 rc=0
+[live] ZMQ SUB tcp://127.0.0.1:5555  窗口=4000B  上报间隔<=2.0s
+[live] MQTT -> broker.emqx.io:1883 qos=1 noise_v=1.0  手机订阅 ofdm/ber/#
+  [pub] seq001 BER=0.000e+00 pkts=20 bits=15360 err=0 win=2000B mid=4
+  [pub] seq002 BER=5.208e-04 pkts=20 bits=15360 err=8 win=2000B mid=6
+  [pub] seq003 BER=5.729e-03 pkts=20 bits=15360 err=88 win=2000B mid=9
+  [pub] seq004 BER=0.000e+00 pkts=20 bits=15360 err=0 win=2000B mid=11
+  [pub] seq005 BER=2.083e-03 pkts=20 bits=15360 err=32 win=2000B mid=14
+  [pub] seq006 BER=0.000e+00 pkts=20 bits=15360 err=0 win=2000B mid=17
+  [pub] seq007 BER=5.208e-04 pkts=20 bits=15360 err=8 win=2000B mid=20
+  [pub] seq008 BER=5.208e-04 pkts=20 bits=15360 err=8 win=2000B mid=22
+  [pub] seq009 BER=6.510e-04 pkts=20 bits=15360 err=10 win=2000B mid=25
+  [pub] seq010 BER=0.000e+00 pkts=20 bits=15360 err=0 win=2000B mid=28
+  [pub] seq011 BER=5.208e-04 pkts=20 bits=15360 err=8 win=2000B mid=30
+  [pub] seq012 BER=3.516e-03 pkts=20 bits=15360 err=54 win=2000B mid=33
