@@ -3,16 +3,16 @@
 # L12 AMC: 读 data/ber_amc.csv，画 BPSK/QPSK/16QAM + AMC 等效 BER-SNR 对比图，
 #          以及 AMC 吞吐率(bps)-SNR 阶梯图，打印量化收益。
 import csv, math
+import os
+import sys
 from collections import defaultdict
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 
-# 中文字体配置：Ubuntu 默认 DejaVu Sans 不含 CJK 字形，会显示成方框
-plt.rcParams["font.sans-serif"] = ["Noto Sans CJK SC", "Noto Sans CJK JP",
-                                   "AR PL UMing CN", "DejaVu Sans"]
-plt.rcParams["axes.unicode_minus"] = False
+import numpy as np
+
+# 让脚本在任意工作目录下都能 import 项目根的 plot_setup
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plot_setup import setup_font
+plt = setup_font()
 
 P_SIGNAL = 37.39558410644531   # Level5 实测信号功率（QPSK 标定，星座归一化后通用）
 MOD_BPS = {"bpsk": 1, "qpsk": 2, "16qam": 4}

@@ -5,47 +5,14 @@
 """
 import csv
 import os
-import matplotlib
-import matplotlib.pyplot as plt
+import sys
+
 import numpy as np
-from matplotlib import font_manager
 
-# ---- 显式注册中文字体 (最可靠: 直接指定字体文件路径) ----
-CJK_CANDIDATES = [
-    '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
-    '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc',
-    '/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc',
-    '/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc',
-]
-cjk_font = None
-for fp in CJK_CANDIDATES:
-    if os.path.exists(fp):
-        try:
-            font_manager.fontManager.addfont(fp)
-            cjk_font = fp
-            break
-        except Exception as e:
-            print(f'[warn] addfont {fp} failed: {e}')
-
-if cjk_font:
-    # 注册后字体族名才会出现在 matplotlib 字体列表里
-    fams = [f.name for f in font_manager.fontManager.ttflist]
-    target = None
-    for want in ['Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK TC',
-                 'Noto Serif CJK SC']:
-        if want in fams:
-            target = want
-            break
-    if target is None:
-        # 退而求其次: 用 FontProperties 直接绑定文件路径
-        target = None
-    matplotlib.rcParams['font.sans-serif'] = ([target] if target else []) + ['DejaVu Sans']
-    print(f'[font] registered CJK font file: {cjk_font}')
-    print(f'[font] rcParams font.sans-serif = {matplotlib.rcParams["font.sans-serif"]}')
-else:
-    print('[font][WARN] no CJK font file found, Chinese will be boxes!')
-    matplotlib.rcParams['font.sans-serif'] = ['DejaVu Sans']
-matplotlib.rcParams['axes.unicode_minus'] = False
+# 让脚本在任意工作目录下都能 import 项目根的 plot_setup
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plot_setup import setup_font
+plt = setup_font()
 
 # ---- 读吞吐率/延迟 CSV ----
 rows = []

@@ -11,38 +11,20 @@ plot_l10.py —— Level 10 结果可视化: TCP / 裸 UDP / 可靠 UDP (rudp) �
 数据: ../data/l10_tcp_vs_udp.csv  (由 bench_tcp_vs_udp.py 生成)
 """
 import os
+import sys
 import csv
+
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib import font_manager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 CSV = os.path.join(DATA, "l10_tcp_vs_udp.csv")
 OUT = os.path.join(DATA, "l10_tcp_vs_udp.png")
 
-# ---------- 中文字体 (必须显式注册, 且只选真正含 CJK 字形的字体) ----------
-FONT_CANDIDATES = [
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf",
-]
-for fp in FONT_CANDIDATES:
-    if os.path.exists(fp):
-        font_manager.fontManager.addfont(fp)
-        break
-_cjk = sorted(set(f.name for f in font_manager.fontManager.ttflist if "CJK" in f.name))
-_pref = ([n for n in _cjk if "SC" in n]
-         or [n for n in _cjk if "JP" in n]
-         or [n for n in _cjk if "KR" in n]
-         or [n for n in _cjk if "TC" in n]
-         or _cjk)
-print("CJK fonts available:", _cjk, "-> using:", _pref[0] if _pref else None)
-if _pref:
-    plt.rcParams["font.sans-serif"] = [_pref[0]] + plt.rcParams["font.sans-serif"]
-plt.rcParams["axes.unicode_minus"] = False
+# 子目录脚本：把项目根加入 sys.path，才能 import plot_setup
+sys.path.insert(0, os.path.join(HERE, ".."))
+from plot_setup import setup_font
+plt = setup_font()
 
 BASELINE_BER = 6.164e-05
 BASELINE_ERR = 16

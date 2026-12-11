@@ -8,40 +8,19 @@ plot_l9.py —— Level 9 结果可视化
 输出: ../data/l9_compare.png
 """
 import os
+import sys
 import csv
+
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib import font_manager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "data")
 OUT = os.path.join(DATA, "l9_compare.png")
 
-# ---------- 中文字体 (必须显式注册, 且只选真正含 CJK 字形的字体) ----------
-# 注意: NotoSansCJK-Regular.ttc 是字体集合, addfont 后会注册多个 face,
-# 其中 "Noto Sans Symbols" 不含中文, 绝不能被选中 (会导致中文全变豆腐块).
-FONT_CANDIDATES = [
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf",
-]
-for fp in FONT_CANDIDATES:
-    if os.path.exists(fp):
-        font_manager.fontManager.addfont(fp)
-        break
-_cjk = sorted(set(f.name for f in font_manager.fontManager.ttflist if "CJK" in f.name))
-# 偏好简体中文 SC, 其次 JP/KR/TC (均含统一汉字字形, 可正常渲染中文)
-_pref = ([n for n in _cjk if "SC" in n]
-         or [n for n in _cjk if "JP" in n]
-         or [n for n in _cjk if "KR" in n]
-         or [n for n in _cjk if "TC" in n]
-         or _cjk)
-print("CJK fonts available:", _cjk, "-> using:", _pref[0] if _pref else None)
-if _pref:
-    plt.rcParams["font.sans-serif"] = [_pref[0]] + plt.rcParams["font.sans-serif"]
-plt.rcParams["axes.unicode_minus"] = False
+# 子目录脚本：把项目根加入 sys.path，才能 import plot_setup
+sys.path.insert(0, os.path.join(HERE, ".."))
+from plot_setup import setup_font
+plt = setup_font()
 
 BASELINE_BER = 6.164e-05
 BASELINE_ERR = 16
