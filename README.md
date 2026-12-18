@@ -44,6 +44,33 @@ GitHub Pages 永久托管，电脑 / 手机浏览器随时打开，不依赖本�
 
 ---
 
+## 架构设计与工程亮点
+
+> 面向面试的核心问答提炼，每个结论都有源码或实测支撑。
+
+### 为什么选这个架构
+
+- **OFDM + GNU Radio**：OFDM 是 4G/5G/WiFi 物理层核心调制方式；GNU Radio 官方 OFDM 示例可作正确性参照（复现后 BER 能对齐），且生成的 flowgraph 能在 Linux 上真实运行并对接 socket / MQTT。不选 MATLAB（闭源、难工程化），不选纯手写 OFDM（工作量过大且无法验证正确性）。
+- **逐层叠加 Linux 应用层技术栈**：用同一条 OFDM 数据流（BER 锚点 6.164e-05）贯穿所有 Level，每加一层（mmap → IPC → 多线程 → Socket → MQTT → epoll）都验证「BER 不变」——技术栈不是孤立 demo，而是一条用 BER 证明正确性的真实数据管道。
+- **C11 而非 C++ / Go / Python**：嵌入式 Linux 岗 C 更对口，直接暴露 epoll / pthread / socket 系统调用，无 GC 性能可预测（L14 bench 吞吐 4~8.5 万 req/s）。
+- **自研可靠 UDP**：为理解可靠传输本质（序号 / 确认 / 重传），能量化对比裸 UDP / TCP / rudp（注入 20% 丢包，TCP 仅 0.12% 丢失），用现成库讲不出这个对比。
+
+### 核心调用链（L14 服务端）
+
+单进程多线程模型：主线程跑 epoll 事件循环（accept + 读命令 + 回响应），`data_thread` 向线程池提交 `ber_task`，worker 算完 BER 更新全局统计 `g_stats` 后通过 **self-pipe** 唤醒主线程。所有 socket 写操作集中在主线程，避免多线程写同一 fd 的竞态；核心数据结构 `stats_t` 用 mutex 保护（worker 写、主线程读）。源码见 `l14_epoll/server.c`、`l14_epoll/protocol.c`、`common/thread_pool/`。
+
+### 最难的 Bug
+
+引入 logger 模块后服务端启动即段错误（exit 139，无任何日志输出）。用 gdb `bt` 定位栈顶 `__vfprintf_internal (s=0x0) ← log_write ← main`——`main` 在 `log_init()` 之前就调用了 `log_info`，`g_fp=NULL` 导致 `fprintf` 解引用空指针。修复两道防线：① 把 config 日志延迟到 `log_init` 之后打印；② `log_write` 加兜底 `if (!g_fp) g_fp = stderr`。教训：模块化重构时初始化顺序是隐性契约，对外 API 必须有「未初始化」降级兜底。
+
+### 可改进方向（按预期收益排序）
+
+1. **`compute_ber` 热路径缓存**：`common/ber/ber.c` 每次被调用都重读 tx 文件 + 重算步长 / 相位，而这些运行期不变——warmup 阶段缓存一次，预计吞吐数量级提升（当前是吞吐瓶颈）。
+2. **异步日志**：`l14_epoll/logger.c` 当前每条日志都 `fflush` + 抢全局 mutex，高并发下串行化；改独立日志线程 + 无锁 ring buffer 批量写。
+3. **`find_conn` 线性查找 → epoll `data.ptr`**：`l14_epoll/server.c` 连接就绪后 O(n) 扫连接表定位下标；`epoll_ctl` 注册时用 `ev.data.ptr` 存连接指针，就绪后 O(1) 直接拿到。
+
+---
+
 ## 技术栈
 
 - **信号处理**：GNU Radio 3.10（OFDM 收发链路 / ZMQ / 信道模型）
