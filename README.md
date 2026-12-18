@@ -20,6 +20,7 @@
 | MQTT 物联网上报（L11） | BER 实时上报公网 broker，手机订阅端到端延迟 avg **232 ms**，浏览器看板实时滚动 |
 | 自适应调制 AMC（L12） | 平均吞吐 2.03 bps，相对固定 BPSK **+103%**；SNR < 12 dB 自动降 BPSK 保通（固定 QPSK 此时会失锁断链） |
 | 工程化收口（L13） | CMake 统一构建，一条命令编译全部 C 子项目（零警告）；抽取公共库消除 l8/l9/l10 的源码重复拷贝 |
+| epoll 高并发服务（L14） | select/poll/epoll 三种事件循环功能等价，4 核下高并发吞吐 4~8.5 万 req/s（18 个数据点全 errs=0）；epoll 水平触发实现 + 客户端指数退避断线重连 + SIGTERM 优雅退出；全程 BER 锚点 6.164e-05 恒定 |
 
 ---
 
@@ -38,8 +39,8 @@ GitHub Pages 永久托管，电脑 / 手机浏览器随时打开，不依赖本�
 | ![BER vs SNR](data/ber_vs_snr.png) | ![IPC compare](data/ipc_compare.png) |
 | 多线程 + select/poll（L9） | TCP / 裸 UDP / 可靠 UDP（L10） |
 | ![L9 compare](data/l9_compare.png) | ![L10 compare](data/l10_tcp_vs_udp.png) |
-| 固定调制 vs AMC 自适应（L12） | |
-| ![AMC](data/ber_amc.png) | |
+| 固定调制 vs AMC 自适应（L12） | select/poll/epoll 实测对比（L14） |
+| ![AMC](data/ber_amc.png) | ![L14 IO compare](data/l14_io_compare.png) |
 
 ---
 
@@ -47,7 +48,7 @@ GitHub Pages 永久托管，电脑 / 手机浏览器随时打开，不依赖本�
 
 - **信号处理**：GNU Radio 3.10（OFDM 收发链路 / ZMQ / 信道模型）
 - **算法 / 可视化**：Python 3（numpy / scipy / matplotlib）、自研 BER 计算（Python + C 双实现，逐位对齐）
-- **Linux 系统编程**：C11（fork / 5 种 IPC / pthread 线程池 / select·poll / socket TCP·UDP / 自研可靠 UDP rudp）
+- **Linux 系统编程**：C11（fork / 5 种 IPC / pthread 线程池 / select·poll·epoll / socket TCP·UDP / 自研可靠 UDP rudp / 信号优雅退出 / 指数退避断线重连）
 - **构建系统**：CMake（target-based，产物统一输出到 `build/bin`、`build/lib`）
 - **物联网**：MQTT（paho-mqtt，QoS1 / 遗嘱 LWT / 心跳 / retain）、EMQX 公共 broker
 - **网络仿真**：`tc qdisc netem` 注入丢包，做真实不可靠链路下的量化对比
@@ -67,6 +68,7 @@ gnuradio_ofdm/
 ├── l9_thread/              # L9：多线程控制端 + select/poll
 ├── l10_socket/             # L10：TCP/UDP 双协议 + 自研可靠 UDP (rudp)
 ├── mqtt_l11/               # L11：MQTT 上云发布端
+├── l14_epoll/              # L14：epoll 高并发数据服务（server/client + bench/plot）
 ├── docs/                   # GitHub Pages 源（实时看板 index.html + .nojekyll）
 ├── data/                   # 量化产出（*.csv / *.png）+ 基线数据
 │   └── archive/            # 历史备份收纳
@@ -118,7 +120,7 @@ python3 plot_ber.py           # 读 data/ber_vs_snr.csv → data/ber_vs_snr.png
 
 ## 各 Level 进度
 
-### ✅ 已完成（阶段 1 + 阶段 2）
+### ✅ 已完成（阶段 1 + 阶段 2 + L14）
 
 | Level | 内容 | 核心产出 |
 |:---:|------|------|
@@ -133,11 +135,11 @@ python3 plot_ber.py           # 读 data/ber_vs_snr.csv → data/ber_vs_snr.png
 | 11 | MQTT 物联网上报 | 手机实时看板 |
 | 12 | 自适应调制 AMC | 三调制 BER-SNR 对比 + AMC 吞吐收益 |
 | 13 | CMake 工程化收口 | 统一构建 + 公共库去重 |
+| 14 | epoll 高并发数据服务 | select/poll/epoll 对比 + 断线重连 + 信号优雅退出 + 工程化（logger/config/protocol） |
 
 ### 🔜 计划中（第三梯队，有余力再做）
 
 - 驱动方向：简单字符设备驱动 demo
-- L14：PC 模拟硬件外设（softdog / socat 串口 / ALSA 语音）
 - L15：跨平台到 I.MX6ULL（交叉编译 + 守护进程 + 看门狗）
 - L16：从零搭建 OFDM 接收机
 - L17：机器学习调制识别 / 真实 SDR 硬件
@@ -150,4 +152,4 @@ python3 plot_ber.py           # 读 data/ber_vs_snr.csv → data/ber_vs_snr.png
 
 - **BER = 6.164e-05**（误比特 16 / 比特 259584，有效包 338，步长 100 相位 0）
 - 基线数据：`data/ber_rx_l8.dat` / `data/ber_tx_l8.dat`（已强制纳入 git）
-- 判定：任何 Level 改动后，`STATUS` 返回的 BER 若回到 `6.164e-05`，说明功能未被破坏。L8/L9/L10/L13 的正确性验证全部以此为锚点，逐位一致。
+- 判定：任何 Level 改动后，`STATUS` 返回的 BER 若回到 `6.164e-05`，说明功能未被破坏。L8/L9/L10/L13/L14 的正确性验证全部以此为锚点，逐位一致。
